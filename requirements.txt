@@ -1,0 +1,15 @@
+# Flask Web应用依赖
+Flask==3.0.0
+Flask-Cors==4.0.0
+PyMySQL==1.1.0
+bcrypt==4.1.2
+markdown==3.5.1
+
+# API网关依赖（本地）
+fastapi==0.109.0
+uvicorn==0.27.0
+httpx==0.26.0
+python-multipart==0.0.6
+mysql-connector-python==8.2.0
+python-dotenv==1.0.0
+websockets==12.0

@@ -1,0 +1,84 @@
+{
+  "tutorials": [
+    {
+      "id": "introduce",
+      "title": "使用前阅读",
+      "author": "xxxiu",
+      "date": "2025-11-6"
+    },
+    {
+      "id": "getting-started",
+      "title": "my-neuro 云端快速入门",
+      "author": "xxxiu",
+      "date": "2025-10-27"
+    },
+    {
+      "id": "local",
+      "title": "my-neuro 本地快速入门",
+      "author": "xxxiu",
+      "date": "2025-11-6"
+    },
+    {
+      "id": "live-2d-README-base",
+      "title": "功能使用指南",
+      "hasSubmenu": true,
+      "submenu": [
+        {
+          "id": "live-2d-README",
+          "title": "肥牛.exe功能讲解",
+          "author": "Caleb",
+          "date": "2025-11-8"
+        },
+        {
+          "id": "tts_process",
+          "title": "tts更换模型和训练",
+          "author": "jdnoeg",
+          "date": "2025-11-8"
+        },
+        {
+          "id": "update",
+          "title": "更新版本",
+          "author": "xxxiu",
+          "date": "2025-11-8"
+        },
+        {
+          "id": "Install_conda",
+          "title": "miniconda安装指导",
+          "author": "xxxiu",
+          "date": "2025-11-16"
+        }
+      ]
+    },
+    {
+      "id": "api-guide",
+      "title": "API 使用指南",
+      "hasSubmenu": true,
+      "submenu": [
+        {
+          "id": "api-dmx",
+          "title": "DMXAPI使用指南"
+        },
+        {
+          "id": "gjld",
+          "title": "硅基流动API使用指南"
+        },
+        {
+          "id": "fake-neuro-api",
+          "title": "肥牛API使用指南"
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "常见问题解答",
+      "author": "xxxiu",
+      "date": "2025-10-27"
+    },
+    {
+      "id": "commit_PR",
+      "title": "如何提交PR",
+      "author": "xxxiu",
+      "date": "2025-11-10"
+    }
+  ]
+}

@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>万能广场 - 肥牛AI平台</title>
+    <link rel="stylesheet" href="/static/css/navbar.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .tools-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #718096;
+            font-size: 16px;
+        }
+
+        /* 上传按钮 */
+        .upload-btn-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .upload-btn-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        /* 弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #718096;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #2d3748;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .drop-zone {
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .drop-zone:hover {
+            border-color: #8b5cf6;
+            background: #f5f3ff;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #8b5cf6;
+            background: #ede9fe;
+            transform: scale(1.02);
+        }
+
+        .drop-zone i {
+            font-size: 48px;
+            color: #cbd5e0;
+            margin-bottom: 10px;
+        }
+
+        .drop-zone p {
+            color: #718096;
+            margin: 10px 0;
+        }
+
+        .drop-zone #file-name {
+            color: #8b5cf6;
+            font-weight: 600;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .upload-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+
+        /* 工具网格布局 */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 1200px) {
+            .tools-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tool-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tool-item:hover {
+            border-color: #8b5cf6;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .tool-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tool-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-badge {
+            background: #8b5cf6;
+            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .tool-description {
+            color: #718096;
+            font-size: 14px;
+            margin: 8px 0;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .tool-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 12px;
+        }
+
+        .tool-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tool-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-left: 20px;
+        }
+
+        .tool-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+        .download-btn {
+            background: #8b5cf6;
+            color: white;
+            padding: 6px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .download-btn:hover {
+            background: #7c3aed;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* 标签切换样式 */
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            border: 2px solid #8b5cf6;
+            background: white;
+            color: #8b5cf6;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: #f5f3ff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 提示词卡片样式 */
+        .prompt-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .prompt-item:hover {
+            border-color: #8b5cf6;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .prompt-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0 0 8px 0;
+        }
+
+        .prompt-summary {
+            color: #718096;
+            font-size: 14px;
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .prompt-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 12px;
+        }
+
+        .copy-btn {
+            background: #8b5cf6;
+            color: white;
+            padding: 6px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #7c3aed;
+        }
+
+        /* 提示词查看弹窗样式 */
+        .prompt-view-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        .prompt-view-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .prompt-view-header {
+            padding: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .prompt-view-header h2 {
+            margin: 0;
+            font-size: 22px;
+            color: #2d3748;
+        }
+
+        .prompt-view-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .prompt-view-summary {
+            color: #718096;
+            font-size: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .prompt-view-text {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+            font-size: 14px;
+            color: #4a5568;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .prompt-view-footer {
+            padding: 20px 24px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prompt-view-footer .prompt-meta {
+            margin: 0;
+        }
+
+        .action-btn {
+            background: #8b5cf6;
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #7c3aed;
+            transform: translateY(-1px);
+        }
+
+        .action-btn.edit-btn {
+            background: #10b981;
+        }
+
+        .action-btn.edit-btn:hover {
+            background: #059669;
+        }
+
+        .action-btn.delete-btn {
+            background: #ef4444;
+        }
+
+        .action-btn.delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .message {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    {% set active_page = 'tools' %}
+    {% include 'navbar.html' %}
+
+    <!-- 主内容 -->
+    <div class="tools-container">
+        <!-- 标签切换 -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('tools')">工具广场</button>
+            <button class="tab-btn" onclick="switchTab('fc-tools')">FC广场</button>
+            <button class="tab-btn" onclick="switchTab('prompts')">提示词广场</button>
+            <button class="tab-btn" onclick="switchTab('ppts')">PPT广场</button>
+        </div>
+
+        <!-- 消息提示 -->
+        <div id="message-box"></div>
+
+        <!-- 上传按钮 - 工具 -->
+        <button class="upload-btn-top" id="upload-btn-top" style="display: none;">
+            上传工具
+        </button>
+
+        <!-- 上传按钮 - FC工具 -->
+        <button class="upload-btn-top" id="upload-fc-tool-btn" style="display: none;">
+            上传FC工具
+        </button>
+
+        <!-- 上传按钮 - 提示词 -->
+        <button class="upload-btn-top" id="upload-prompt-btn" style="display: none;">
+            上传提示词
+        </button>
+
+        <!-- 上传按钮 - PPT -->
+        <button class="upload-btn-top" id="upload-ppt-btn" style="display: none;">
+            上传PPT
+        </button>
+
+        <!-- 上传弹窗 -->
+        <div id="upload-modal" class="modal">
+            <div class="modal-content" style="position: relative;">
+                <span class="close" style="position: absolute; right: 15px; top: 15px; cursor: pointer; font-size: 28px; color: #718096;">&times;</span>
+
+                <!-- 弹窗内的消息提示 -->
+                <div id="modal-message-box"></div>
+
+                <!-- 格式说明 -->
+                <div style="text-align: center; margin-bottom: 20px; margin-top: 10px;">
+                    <button type="button" id="show-examples-btn" style="background: #8b5cf6; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">
+                        查看格式示例
+                    </button>
+                </div>
+
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label for="tool-name">工具名称</label>
+                        <input type="text" id="tool-name" name="tool_name" placeholder="例如: 天气查询工具" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">工具描述</label>
+                        <textarea id="description" name="description" placeholder="简单描述这个工具的功能和用途..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="file-upload">选择文件 (仅支持 .js)</label>
+                        <div class="drop-zone" id="drop-zone">
+                            <p>拖拽文件到这里或点击选择</p>
+                            <input type="file" id="file-upload" name="file" accept=".js" required style="display: none;">
+                            <span id="file-name"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="upload-btn" id="upload-btn">
+                        上传
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 工具广场内容 -->
+        <div id="tools-tab" class="tab-content active">
+            <div id="tools-container">
+                <div class="empty-state">
+                    <p>正在加载...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FC广场内容 -->
+        <div id="fc-tools-tab" class="tab-content">
+            <div id="fc-tools-container">
+                <div class="empty-state">
+                    <p>正在加载...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提示词广场内容 -->
+        <div id="prompts-tab" class="tab-content">
+            <div id="prompts-container">
+                <div class="empty-state">
+                    <p>正在加载...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PPT广场内容 -->
+        <div id="ppts-tab" class="tab-content">
+            <div id="ppts-container">
+                <div class="empty-state">
+                    <p>正在加载...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提示词查看弹窗 -->
+        <div id="prompt-view-modal" class="prompt-view-modal">
+            <div class="prompt-view-content">
+                <div class="prompt-view-header">
+                    <h2 id="view-prompt-title"></h2>
+                    <span class="close" onclick="closePromptViewModal()" style="cursor: pointer; font-size: 28px; color: #718096;">&times;</span>
+                </div>
+                <div class="prompt-view-body">
+                    <div class="prompt-view-summary" id="view-prompt-summary"></div>
+                    <div id="view-prompt-prerequisites-section" style="display: none; margin-bottom: 20px; padding: 15px; background: #fff7ed; border-left: 4px solid #f59e0b; border-radius: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <i class="fas fa-exclamation-circle" style="color: #f59e0b;"></i>
+                            <strong style="color: #92400e; font-size: 15px;">使用前准备</strong>
+                        </div>
+                        <div id="view-prompt-prerequisites" style="color: #78350f; font-size: 14px; line-height: 1.6; white-space: pre-wrap;"></div>
+                    </div>
+                    <div class="prompt-view-text" id="view-prompt-content"></div>
+                </div>
+                <div class="prompt-view-footer">
+                    <div class="prompt-meta">
+                        <span id="view-prompt-uploader"></span>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="action-btn" onclick="copyPromptFromView()">
+                            <i class="fas fa-copy"></i> 复制
+                        </button>
+                        <button class="action-btn edit-btn" id="view-edit-btn" style="display: none;" onclick="editPromptFromView()">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="action-btn delete-btn" id="view-delete-btn" style="display: none;" onclick="deletePromptFromView()">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FC工具上传弹窗 -->
+        <div id="fc-tool-modal" class="modal">
+            <div class="modal-content" style="position: relative;">
+                <span class="close" id="close-fc-tool-modal" style="position: absolute; right: 15px; top: 15px; cursor: pointer; font-size: 28px; color: #718096;">&times;</span>
+
+                <div style="margin-top: 10px;">
+                    <h2 style="margin: 0 0 20px 0; color: #2d3748;">上传FC工具</h2>
+                </div>
+
+                <div id="fc-tool-modal-message-box"></div>
+
+                <form id="fc-tool-upload-form">
+                    <div class="form-group">
+                        <label for="fc-tool-name">工具名称</label>
+                        <input type="text" id="fc-tool-name" name="tool_name" placeholder="例如: 天气查询工具" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fc-tool-description">工具描述</label>
+                        <textarea id="fc-tool-description" name="description" placeholder="简单描述这个工具的功能和用途..." required style="min-height: 80px;"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fc-file-upload">选择文件 (仅支持 .js)</label>
+                        <div class="drop-zone" id="fc-drop-zone">
+                            <i class="fas fa-file-code"></i>
+                            <p>拖拽文件到这里或点击选择</p>
+                            <input type="file" id="fc-file-upload" name="file" accept=".js" required style="display: none;">
+                            <span id="fc-file-name"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="upload-btn" id="fc-tool-upload-btn">
+                        上传
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 提示词上传弹窗 -->
+        <div id="prompt-modal" class="modal">
+            <div class="modal-content" style="position: relative;">
+                <span class="close" id="close-prompt-modal" style="position: absolute; right: 15px; top: 15px; cursor: pointer; font-size: 28px; color: #718096;">&times;</span>
+
+                <div style="margin-top: 10px;">
+                    <h2 style="margin: 0 0 20px 0; color: #2d3748;">上传提示词</h2>
+                </div>
+
+                <div id="prompt-modal-message-box"></div>
+
+                <form id="prompt-upload-form">
+                    <div class="form-group">
+                        <label for="prompt-title">提示词标题</label>
+                        <input type="text" id="prompt-title" name="title" placeholder="例如: 翻译助手" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prompt-summary">简要概况</label>
+                        <input type="text" id="prompt-summary" name="summary" placeholder="简单描述这个提示词的用途..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prompt-prerequisites">使用前准备 <span style="color: #a0aec0; font-size: 12px;">(可选)</span></label>
+                        <textarea id="prompt-prerequisites" name="prerequisites" placeholder="例如: 需要开启MCP服务、需要启用视觉识别模块..." style="min-height: 80px;"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prompt-content">具体内容</label>
+                        <textarea id="prompt-content" name="content" placeholder="输入完整的提示词内容..." required style="min-height: 150px;"></textarea>
+                    </div>
+
+                    <button type="submit" class="upload-btn" id="prompt-upload-btn">
+                        上传
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PPT上传弹窗 -->
+        <div id="ppt-modal" class="modal">
+            <div class="modal-content" style="position: relative;">
+                <span class="close" id="close-ppt-modal" style="position: absolute; right: 15px; top: 15px; cursor: pointer; font-size: 28px; color: #718096;">&times;</span>
+
+                <div style="margin-top: 10px;">
+                    <h2 style="margin: 0 0 20px 0; color: #2d3748;">上传PPT</h2>
+                </div>
+
+                <div id="ppt-modal-message-box"></div>
+
+                <form id="ppt-upload-form">
+                    <div class="form-group">
+                        <label for="ppt-title">PPT标题</label>
+                        <input type="text" id="ppt-title" name="title" placeholder="例如: 产品介绍PPT" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ppt-description">PPT描述</label>
+                        <textarea id="ppt-description" name="description" placeholder="简单描述这个PPT的内容..." required style="min-height: 80px;"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ppt-file-upload">选择PPT文件 (支持 .pptx)</label>
+                        <div class="drop-zone" id="ppt-drop-zone">
+                            <i class="fas fa-file-powerpoint"></i>
+                            <p>拖拽PPT文件到这里或点击选择</p>
+                            <input type="file" id="ppt-file-upload" name="file" accept=".pptx" required style="display: none;">
+                            <span id="ppt-file-name"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="upload-btn" id="ppt-upload-btn">
+                        上传
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PPT查看弹窗 -->
+        <div id="ppt-view-modal" class="prompt-view-modal">
+            <div class="prompt-view-content">
+                <div class="prompt-view-header">
+                    <h2 id="view-ppt-title"></h2>
+                    <span class="close" onclick="closePPTViewModal()" style="cursor: pointer; font-size: 28px; color: #718096;">&times;</span>
+                </div>
+                <div class="prompt-view-body">
+                    <div class="prompt-view-summary" id="view-ppt-description"></div>
+                </div>
+                <div class="prompt-view-footer">
+                    <div class="prompt-meta">
+                        <span id="view-ppt-uploader"></span>
+                        <span id="view-ppt-time"></span>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="action-btn" onclick="openPPTInViewer()">
+                            <i class="fas fa-eye"></i> 打开查看器
+                        </button>
+                        <button class="action-btn edit-btn" id="view-ppt-edit-btn" style="display: none;" onclick="editPPTFromView()">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="action-btn delete-btn" id="view-ppt-delete-btn" style="display: none;" onclick="deletePPTFromView()">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PPT编辑弹窗 -->
+        <div id="ppt-edit-modal" class="modal">
+            <div class="modal-content" style="position: relative;">
+                <span class="close" id="close-ppt-edit-modal" style="position: absolute; right: 15px; top: 15px; cursor: pointer; font-size: 28px; color: #718096;">&times;</span>
+
+                <div style="margin-top: 10px;">
+                    <h2 style="margin: 0 0 20px 0; color: #2d3748;">编辑PPT信息</h2>
+                </div>
+
+                <div id="ppt-edit-modal-message-box"></div>
+
+                <form id="ppt-edit-form">
+                    <div class="form-group">
+                        <label for="ppt-edit-title">PPT标题</label>
+                        <input type="text" id="ppt-edit-title" name="title" placeholder="例如: 产品介绍PPT" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ppt-edit-description">PPT描述</label>
+                        <textarea id="ppt-edit-description" name="description" placeholder="简单描述这个PPT的内容..." required style="min-height: 80px;"></textarea>
+                    </div>
+
+                    <button type="submit" class="upload-btn" id="ppt-edit-btn">
+                        保存
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 格式示例侧边栏 -->
+        <div id="examples-sidebar" style="display: none; position: fixed; top: 0; left: 0; width: 500px; height: 100%; background: white; box-shadow: 4px 0 20px rgba(0,0,0,0.3); z-index: 2000; overflow-y: auto;">
+            <div style="padding: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="margin: 0; font-size: 20px; color: #2d3748;">
+                        FastMCP格式示例
+                    </h2>
+                    <button id="close-sidebar-btn" style="background: none; border: none; font-size: 24px; color: #718096; cursor: pointer; padding: 0; width: 30px; height: 30px;">
+                        &times;
+                    </button>
+                </div>
+
+                <div>
+                    <h3 style="font-size: 16px; color: #8b5cf6; margin-bottom: 10px;">JavaScript (.js) 示例:</h3>
+                    <pre style="background: #2d3748; color: #e2e8f0; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.6;">
+// 导入 FastMCP 和 Zod
+import { FastMCP } from "fastmcp";
+import { z } from "zod";
+
+const server = new FastMCP({
+  name: "我的服务器",
+  version: "1.0.0",
+});
+
+// 添加工具
+server.addTool({
+  name: "add",
+  description: "计算两个数字的和",
+  
+  //使用 Zod 定义参数
+  parameters: z.object({
+    a: z.number().describe("第一个数字"),
+    b: z.number().describe("第二个数字")
+  }),
+  
+  execute: async ({ a, b }) => {
+    const result = a + b;
+    return String(result);
+  },
+});
+
+server.start({ transportType: "stdio" });</pre>
+                    <p style="font-size: 13px; color: #4a5568; margin-top: 10px;">
+                        <strong>必需内容:</strong><br>
+                        ✓ import { FastMCP } from "fastmcp"<br>
+                        ✓ new FastMCP(...)<br>
+                        ✓ addTool() 方法
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let promptsData = []; // 存储提示词数据
+        let fcToolsData = []; // 存储FC工具数据
+        let pptsData = []; // 存储PPT数据
+        let currentViewPPT = null; // 当前查看的PPT
+        let currentViewFCTool = null; // 当前查看的FC工具
+
+        // 显示消息(背景页面)
+        function showMessage(message, type) {
+            const messageBox = document.getElementById('message-box');
+            // 处理换行符
+            const formattedMessage = message.replace(/\n/g, '<br>');
+            messageBox.innerHTML = `<div class="message ${type}">${formattedMessage}</div>`;
+        }
+
+        // 显示消息(弹窗内)
+        function showModalMessage(message, type) {
+            const messageBox = document.getElementById('modal-message-box');
+            // 处理换行符
+            const formattedMessage = message.replace(/\n/g, '<br>');
+            messageBox.innerHTML = `<div class="message ${type}">${formattedMessage}</div>`;
+        }
+
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            else if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            else return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        // 检查登录状态
+        async function checkLoginStatus() {
+            try {
+                const response = await fetch('/check-login');
+                const data = await response.json();
+
+                if (data.logged_in) {
+                    isLoggedIn = true;
+                    document.getElementById('upload-btn-top').style.display = 'block';
+                    document.getElementById('guest-section').style.display = 'none';
+                    document.getElementById('logged-section').style.display = 'block';
+                    document.getElementById('user-email-display').textContent = data.email;
+                } else {
+                    isLoggedIn = false;
+                    document.getElementById('upload-btn-top').style.display = 'none';
+                    document.getElementById('guest-section').style.display = 'flex';
+                    document.getElementById('logged-section').style.display = 'none';
+                }
+            } catch (error) {
+                isLoggedIn = false;
+                document.getElementById('upload-btn-top').style.display = 'none';
+                document.getElementById('guest-section').style.display = 'flex';
+                document.getElementById('logged-section').style.display = 'none';
+            }
+        }
+
+        // 弹窗控制
+        const modal = document.getElementById('upload-modal');
+        const uploadBtnTop = document.getElementById('upload-btn-top');
+        const closeBtn = document.getElementsByClassName('close')[0];
+
+        uploadBtnTop.onclick = function() {
+            modal.style.display = 'block';
+        }
+
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+
+        // 加载工具列表
+        async function loadTools() {
+            try {
+                const response = await fetch('/api/get-tools');
+                const data = await response.json();
+
+                const container = document.getElementById('tools-container');
+
+                if (data.success && data.tools.length > 0) {
+                    container.innerHTML = '<div class="tools-grid">' + data.tools.map(tool => `
+                        <div class="tool-item" onclick="event.stopPropagation()">
+                            <div class="tool-content">
+                                <h3 class="tool-name">${tool.tool_name}</h3>
+                                <p class="tool-description">${tool.description}</p>
+                                <div class="tool-meta">
+                                    <span>${tool.uploader_email || '未知用户'}</span>
+                                </div>
+                            </div>
+                            <div class="tool-icon">
+                                <button class="download-btn" onclick="downloadTool(${tool.id})" style="width: 100%; height: 100%; font-size: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    下载
+                                </button>
+                            </div>
+                        </div>
+                    `).join('') + '</div>';
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <p>还没有工具，快来上传第一个吧！</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载工具列表失败:', error);
+                document.getElementById('tools-container').innerHTML = `
+                    <div class="empty-state">
+                        <p>加载失败，请刷新页面重试</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 上传工具
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // 清空之前的错误提示
+            document.getElementById('modal-message-box').innerHTML = '';
+
+            const btn = document.getElementById('upload-btn');
+            btn.disabled = true;
+            btn.innerHTML = '上传中...';
+
+            try {
+                const formData = new FormData(e.target);
+                const response = await fetch('/api/upload-tool', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showModalMessage(data.message, 'success');
+                    e.target.reset();
+                    fileNameDisplay.textContent = '';
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                        showMessage('上传成功!', 'success');
+                    }, 1500);
+                    await loadTools(); // 重新加载列表
+                } else {
+                    showModalMessage(data.error || '上传失败', 'error');
+                }
+            } catch (error) {
+                showModalMessage('上传失败: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '上传';
+            }
+        });
+
+        // 下载工具
+        async function downloadTool(toolId) {
+            window.location.href = `/api/download-tool/${toolId}`;
+        }
+
+        // Navbar相关函数
+        function toggleDropdown() {
+            const menu = document.getElementById('user-dropdown-menu');
+            menu.classList.toggle('show');
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                if (response.ok) {
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                alert('退出登录失败');
+            }
+        }
+
+        async function goToChat(event) {
+            event.preventDefault();
+
+            try {
+                const response = await fetch('/check-login');
+                const data = await response.json();
+
+                if (data.logged_in) {
+                    window.location.href = '/chat';
+                } else {
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+
+        // 拖拽上传功能
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-upload');
+        const fileNameDisplay = document.getElementById('file-name');
+
+        // 点击区域打开文件选择
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 文件选择改变
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileNameDisplay.textContent = e.target.files[0].name;
+            }
+        });
+
+        // 阻止默认拖拽行为
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // 拖拽高亮效果
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('drag-over');
+            });
+        });
+
+        // 处理文件拖放
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                fileNameDisplay.textContent = files[0].name;
+            }
+        });
+
+        // 格式示例侧边栏控制
+        const showExamplesBtn = document.getElementById('show-examples-btn');
+        const examplesSidebar = document.getElementById('examples-sidebar');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        if (showExamplesBtn) {
+            showExamplesBtn.addEventListener('click', () => {
+                examplesSidebar.style.display = 'block';
+            });
+        }
+
+        closeSidebarBtn.addEventListener('click', () => {
+            examplesSidebar.style.display = 'none';
+        });
+
+        // 标签切换功能
+        let currentTab = 'tools';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            // 切换标签按钮状态
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // 切换内容显示
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+
+            // 切换上传按钮显示
+            if (isLoggedIn) {
+                document.getElementById('upload-btn-top').style.display = tab === 'tools' ? 'block' : 'none';
+                document.getElementById('upload-fc-tool-btn').style.display = tab === 'fc-tools' ? 'block' : 'none';
+                document.getElementById('upload-prompt-btn').style.display = tab === 'prompts' ? 'block' : 'none';
+                document.getElementById('upload-ppt-btn').style.display = tab === 'ppts' ? 'block' : 'none';
+            }
+
+            // 加载对应内容
+            if (tab === 'fc-tools') {
+                loadFCTools();
+            } else if (tab === 'prompts') {
+                loadPrompts();
+            } else if (tab === 'ppts') {
+                loadPPTs();
+            }
+        }
+
+        // 提示词弹窗控制
+        const promptModal = document.getElementById('prompt-modal');
+        const uploadPromptBtn = document.getElementById('upload-prompt-btn');
+        const closePromptModal = document.getElementById('close-prompt-modal');
+
+        uploadPromptBtn.onclick = function() {
+            promptModal.style.display = 'block';
+        }
+
+        closePromptModal.onclick = function() {
+            promptModal.style.display = 'none';
+        }
+
+        // 加载提示词列表
+        async function loadPrompts() {
+            try {
+                const response = await fetch('/api/get-prompts');
+                const data = await response.json();
+
+                promptsData = data.prompts || [];
+                const container = document.getElementById('prompts-container');
+
+                if (data.success && data.prompts.length > 0) {
+                    container.innerHTML = '<div class="tools-grid">' + data.prompts.map(prompt => `
+                        <div class="prompt-item" onclick="viewPrompt(${prompt.id})">
+                            <h3 class="prompt-title">
+                                ${prompt.title}
+                                ${prompt.prerequisites ? '<span class="tool-badge" style="background: #f59e0b; margin-left: 8px;"><i class="fas fa-exclamation-circle"></i> 需准备</span>' : ''}
+                            </h3>
+                            <p class="prompt-summary">${prompt.summary}</p>
+                            <div class="prompt-meta">
+                                <span><i class="fas fa-user"></i> ${prompt.uploader_email || '未知用户'}</span>
+                                <span><i class="fas fa-eye"></i> 点击查看</span>
+                            </div>
+                        </div>
+                    `).join('') + '</div>';
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <p>还没有提示词，快来上传第一个吧！</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载提示词列表失败:', error);
+                document.getElementById('prompts-container').innerHTML = `
+                    <div class="empty-state">
+                        <p>加载失败，请刷新页面重试</p>
+                    </div>
+                `;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 全局变量存储当前查看的提示词
+        let currentViewPrompt = null;
+
+        // 查看提示词详情（弹窗）
+        function viewPrompt(promptId) {
+            const prompt = promptsData.find(p => p.id === promptId);
+            if (!prompt) {
+                console.error('找不到ID为', promptId, '的提示词');
+                return;
+            }
+
+            currentViewPrompt = prompt;
+
+            // 填充弹窗内容
+            document.getElementById('view-prompt-title').textContent = prompt.title;
+            document.getElementById('view-prompt-summary').textContent = prompt.summary;
+            document.getElementById('view-prompt-content').textContent = prompt.content;
+            document.getElementById('view-prompt-uploader').innerHTML = `<i class="fas fa-user"></i> ${prompt.uploader_email || '未知用户'}`;
+
+            // 显示或隐藏"使用前准备"
+            const prerequisitesSection = document.getElementById('view-prompt-prerequisites-section');
+            const prerequisitesContent = document.getElementById('view-prompt-prerequisites');
+            if (prompt.prerequisites && prompt.prerequisites.trim() !== '') {
+                prerequisitesContent.textContent = prompt.prerequisites;
+                prerequisitesSection.style.display = 'block';
+            } else {
+                prerequisitesSection.style.display = 'none';
+            }
+
+            // 根据是否是作者显示编辑/删除按钮
+            if (prompt.is_owner) {
+                document.getElementById('view-edit-btn').style.display = 'inline-block';
+                document.getElementById('view-delete-btn').style.display = 'inline-block';
+            } else {
+                document.getElementById('view-edit-btn').style.display = 'none';
+                document.getElementById('view-delete-btn').style.display = 'none';
+            }
+
+            // 显示弹窗
+            document.getElementById('prompt-view-modal').style.display = 'block';
+        }
+
+        // 关闭查看弹窗
+        function closePromptViewModal() {
+            document.getElementById('prompt-view-modal').style.display = 'none';
+            currentViewPrompt = null;
+        }
+
+        // 从查看弹窗复制
+        function copyPromptFromView() {
+            if (!currentViewPrompt) return;
+
+            navigator.clipboard.writeText(currentViewPrompt.content).then(() => {
+                showMessage('已复制到剪贴板', 'success');
+            }).catch(() => {
+                showMessage('复制失败', 'error');
+            });
+        }
+
+        // 从查看弹窗编辑
+        function editPromptFromView() {
+            if (!currentViewPrompt) return;
+            const promptId = currentViewPrompt.id;  // 先保存ID
+            closePromptViewModal();  // 再关闭弹窗（会把currentViewPrompt设为null）
+            editPrompt(null, promptId);  // 使用保存的ID
+        }
+
+        // 从查看弹窗删除
+        function deletePromptFromView() {
+            if (!currentViewPrompt) return;
+            const promptId = currentViewPrompt.id;  // 先保存ID
+            closePromptViewModal();  // 再关闭弹窗
+            deletePrompt(null, promptId);  // 使用保存的ID
+        }
+
+
+        // 编辑提示词
+        async function editPrompt(event, id) {
+            if (event) event.stopPropagation(); // 阻止事件冒泡
+            const prompt = promptsData.find(p => p.id === id);
+            if (!prompt) return;
+
+            document.getElementById('prompt-title').value = prompt.title;
+            document.getElementById('prompt-summary').value = prompt.summary;
+            document.getElementById('prompt-prerequisites').value = prompt.prerequisites || '';
+            document.getElementById('prompt-content').value = prompt.content;
+
+            // 标记为编辑模式
+            document.getElementById('prompt-upload-form').dataset.editId = id;
+            document.querySelector('#prompt-modal h2').textContent = '编辑提示词';
+            document.getElementById('prompt-upload-btn').textContent = '保存';
+
+            // 显示编辑弹窗
+            document.getElementById('prompt-modal').style.display = 'block';
+        }
+
+        // 删除提示词
+        async function deletePrompt(event, id) {
+            if (event) event.stopPropagation(); // 阻止事件冒泡
+            if (!confirm('确定要删除这个提示词吗？')) return;
+
+            try {
+                const response = await fetch(`/api/delete-prompt/${id}`, { method: 'DELETE' });
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('删除成功', 'success');
+                    await loadPrompts();
+                } else {
+                    showMessage(data.error || '删除失败', 'error');
+                }
+            } catch (error) {
+                showMessage('删除失败: ' + error.message, 'error');
+            }
+        }
+
+        // 上传/编辑提示词
+        document.getElementById('prompt-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            document.getElementById('prompt-modal-message-box').innerHTML = '';
+
+            const btn = document.getElementById('prompt-upload-btn');
+            btn.disabled = true;
+
+            const editId = e.target.dataset.editId;
+            const isEdit = !!editId;
+            btn.innerHTML = isEdit ? '保存中...' : '上传中...';
+
+            try {
+                const formData = {
+                    title: document.getElementById('prompt-title').value,
+                    summary: document.getElementById('prompt-summary').value,
+                    prerequisites: document.getElementById('prompt-prerequisites').value,
+                    content: document.getElementById('prompt-content').value
+                };
+
+                const url = isEdit ? `/api/update-prompt/${editId}` : '/api/upload-prompt';
+                const response = await fetch(url, {
+                    method: isEdit ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    e.target.reset();
+                    delete e.target.dataset.editId;
+                    document.querySelector('#prompt-modal h2').textContent = '上传提示词';
+                    setTimeout(() => {
+                        document.getElementById('prompt-modal').style.display = 'none';
+                        showMessage(isEdit ? '修改成功!' : '上传成功!', 'success');
+                    }, 500);
+                    await loadPrompts();
+                } else {
+                    document.getElementById('prompt-modal-message-box').innerHTML = `<div class="message error">${data.error || '操作失败'}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('prompt-modal-message-box').innerHTML = `<div class="message error">操作失败: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '上传';
+            }
+        });
+
+        // PPT弹窗控制
+        const pptModal = document.getElementById('ppt-modal');
+        const uploadPptBtn = document.getElementById('upload-ppt-btn');
+        const closePptModal = document.getElementById('close-ppt-modal');
+
+        uploadPptBtn.onclick = function() {
+            pptModal.style.display = 'block';
+        }
+
+        closePptModal.onclick = function() {
+            pptModal.style.display = 'none';
+        }
+
+        // PPT拖拽上传
+        const pptDropZone = document.getElementById('ppt-drop-zone');
+        const pptFileInput = document.getElementById('ppt-file-upload');
+        const pptFileNameDisplay = document.getElementById('ppt-file-name');
+
+        pptDropZone.addEventListener('click', () => {
+            pptFileInput.click();
+        });
+
+        pptFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                pptFileNameDisplay.textContent = e.target.files[0].name;
+            }
+        });
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            pptDropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            pptDropZone.addEventListener(eventName, () => {
+                pptDropZone.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            pptDropZone.addEventListener(eventName, () => {
+                pptDropZone.classList.remove('drag-over');
+            });
+        });
+
+        pptDropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                pptFileInput.files = files;
+                pptFileNameDisplay.textContent = files[0].name;
+            }
+        });
+
+        // 加载PPT列表
+        async function loadPPTs() {
+            try {
+                const response = await fetch('/api/get-ppts');
+                const data = await response.json();
+
+                const container = document.getElementById('ppts-container');
+
+                if (data.success && data.ppts.length > 0) {
+                    pptsData = data.ppts; // 保存PPT数据
+                    container.innerHTML = '<div class="tools-grid">' + data.ppts.map(ppt => `
+                        <div class="tool-item" onclick="viewPPT(${ppt.id})">
+                            <div class="tool-content">
+                                <h3 class="tool-name">
+                                    <i class="fas fa-file-powerpoint" style="color: #d14524;"></i>
+                                    ${ppt.title}
+                                    ${ppt.is_private ? '<span style="margin-left: 8px; padding: 2px 8px; background: #fbbf24; color: #92400e; font-size: 12px; border-radius: 4px; font-weight: 500;">私密</span>' : ''}
+                                </h3>
+                                <p class="tool-description">${ppt.description}</p>
+                                <div class="tool-meta">
+                                    <span>${ppt.uploader_email || '未知用户'}</span>
+                                    <span>${ppt.upload_time || ''}</span>
+                                </div>
+                            </div>
+                            <div class="tool-icon" style="background: linear-gradient(135deg, #d14524 0%, #a03619 100%);">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                        </div>
+                    `).join('') + '</div>';
+                } else {
+                    pptsData = []; // 清空数据
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-file-powerpoint"></i>
+                            <p>还没有PPT，快来上传第一个吧！</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载PPT列表失败:', error);
+                pptsData = []; // 清空数据
+                document.getElementById('ppts-container').innerHTML = `
+                    <div class="empty-state">
+                        <p>加载失败，请刷新页面重试</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 上传PPT
+        document.getElementById('ppt-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            document.getElementById('ppt-modal-message-box').innerHTML = '';
+
+            const btn = document.getElementById('ppt-upload-btn');
+            btn.disabled = true;
+            btn.innerHTML = '上传中...';
+
+            try {
+                const formData = new FormData(e.target);
+                const response = await fetch('/api/upload-ppt', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    e.target.reset();
+                    pptFileNameDisplay.textContent = '';
+                    setTimeout(() => {
+                        pptModal.style.display = 'none';
+                        showMessage('上传成功!', 'success');
+                    }, 500);
+                    await loadPPTs();
+                } else {
+                    document.getElementById('ppt-modal-message-box').innerHTML = `<div class="message error">${data.error || '上传失败'}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('ppt-modal-message-box').innerHTML = `<div class="message error">上传失败: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '上传';
+            }
+        });
+
+        // 查看PPT
+        function viewPPT(pptId) {
+            const ppt = pptsData.find(p => p.id === pptId);
+            if (!ppt) {
+                console.error('找不到ID为', pptId, '的PPT');
+                return;
+            }
+
+            currentViewPPT = ppt;
+
+            // 填充弹窗内容
+            const titleElement = document.getElementById('view-ppt-title');
+            titleElement.textContent = ppt.title;
+            // 如果是私密PPT，添加私密标签
+            if (ppt.is_private) {
+                const privateTag = document.createElement('span');
+                privateTag.style.cssText = 'margin-left: 10px; padding: 3px 10px; background: #fbbf24; color: #92400e; font-size: 13px; border-radius: 4px; font-weight: 500;';
+                privateTag.textContent = '私密';
+                titleElement.appendChild(privateTag);
+            }
+            document.getElementById('view-ppt-description').textContent = ppt.description;
+            document.getElementById('view-ppt-uploader').innerHTML = `<i class="fas fa-user"></i> ${ppt.uploader_email || '未知用户'}`;
+            document.getElementById('view-ppt-time').textContent = ppt.upload_time || '';
+
+            // 根据是否是作者显示编辑/删除按钮
+            if (ppt.is_owner) {
+                document.getElementById('view-ppt-edit-btn').style.display = 'inline-block';
+                document.getElementById('view-ppt-delete-btn').style.display = 'inline-block';
+            } else {
+                document.getElementById('view-ppt-edit-btn').style.display = 'none';
+                document.getElementById('view-ppt-delete-btn').style.display = 'none';
+            }
+
+            // 显示弹窗
+            document.getElementById('ppt-view-modal').style.display = 'block';
+        }
+
+        // 关闭PPT查看弹窗
+        function closePPTViewModal() {
+            document.getElementById('ppt-view-modal').style.display = 'none';
+            currentViewPPT = null;
+        }
+
+        // 打开PPT查看器
+        function openPPTInViewer() {
+            if (!currentViewPPT) return;
+            window.location.href = `/ppt-viewer/${currentViewPPT.id}`;
+        }
+
+        // 从查看弹窗编辑PPT
+        function editPPTFromView() {
+            if (!currentViewPPT) return;
+            const pptId = currentViewPPT.id;
+            closePPTViewModal();
+            editPPT(pptId);
+        }
+
+        // 从查看弹窗删除PPT
+        function deletePPTFromView() {
+            if (!currentViewPPT) return;
+            const pptId = currentViewPPT.id;
+            closePPTViewModal();
+            deletePPT(pptId);
+        }
+
+        // 编辑PPT
+        async function editPPT(id) {
+            const ppt = pptsData.find(p => p.id === id);
+            if (!ppt) return;
+
+            document.getElementById('ppt-edit-title').value = ppt.title;
+            document.getElementById('ppt-edit-description').value = ppt.description;
+
+            // 标记为编辑模式
+            document.getElementById('ppt-edit-form').dataset.editId = id;
+
+            // 显示编辑弹窗
+            document.getElementById('ppt-edit-modal').style.display = 'block';
+        }
+
+        // 删除PPT
+        async function deletePPT(id) {
+            if (!confirm('确定要删除这个PPT吗？文件也会被删除。')) return;
+
+            try {
+                const response = await fetch(`/api/delete-ppt/${id}`, { method: 'DELETE' });
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('删除成功', 'success');
+                    await loadPPTs();
+                } else {
+                    showMessage(data.error || '删除失败', 'error');
+                }
+            } catch (error) {
+                showMessage('删除失败: ' + error.message, 'error');
+            }
+        }
+
+        // PPT编辑表单提交
+        document.getElementById('ppt-edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            document.getElementById('ppt-edit-modal-message-box').innerHTML = '';
+
+            const btn = document.getElementById('ppt-edit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '保存中...';
+
+            try {
+                const editId = e.target.dataset.editId;
+                const formData = {
+                    title: document.getElementById('ppt-edit-title').value,
+                    description: document.getElementById('ppt-edit-description').value
+                };
+
+                const response = await fetch(`/api/update-ppt/${editId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    e.target.reset();
+                    delete e.target.dataset.editId;
+                    setTimeout(() => {
+                        document.getElementById('ppt-edit-modal').style.display = 'none';
+                        showMessage('修改成功!', 'success');
+                    }, 500);
+                    await loadPPTs();
+                } else {
+                    document.getElementById('ppt-edit-modal-message-box').innerHTML = `<div class="message error">${data.error || '保存失败'}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('ppt-edit-modal-message-box').innerHTML = `<div class="message error">保存失败: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '保存';
+            }
+        });
+
+        // 关闭PPT编辑弹窗
+        document.getElementById('close-ppt-edit-modal').onclick = function() {
+            document.getElementById('ppt-edit-modal').style.display = 'none';
+            document.getElementById('ppt-edit-form').reset();
+            delete document.getElementById('ppt-edit-form').dataset.editId;
+        };
+
+        // ==================== FC广场功能 ====================
+
+        // FC工具弹窗控制
+        const fcToolModal = document.getElementById('fc-tool-modal');
+        const uploadFcToolBtn = document.getElementById('upload-fc-tool-btn');
+        const closeFcToolModal = document.getElementById('close-fc-tool-modal');
+
+        uploadFcToolBtn.onclick = function() {
+            fcToolModal.style.display = 'block';
+        }
+
+        closeFcToolModal.onclick = function() {
+            fcToolModal.style.display = 'none';
+            document.getElementById('fc-tool-upload-form').reset();
+            document.getElementById('fc-tool-modal-message-box').innerHTML = '';
+        }
+
+        // 加载FC工具列表
+        async function loadFCTools() {
+            try {
+                const response = await fetch('/api/get-fc-tools');
+                const data = await response.json();
+
+                fcToolsData = data.fc_tools || [];
+                const container = document.getElementById('fc-tools-container');
+
+                if (data.success && data.fc_tools.length > 0) {
+                    container.innerHTML = '<div class="tools-grid">' + data.fc_tools.map(tool => `
+                        <div class="tool-item" onclick="event.stopPropagation()">
+                            <div class="tool-content">
+                                <h3 class="tool-name">
+                                    <i class="fas fa-file-code" style="color: #8b5cf6;"></i>
+                                    ${tool.tool_name}
+                                </h3>
+                                <p class="tool-description">${tool.description}</p>
+                                <div class="tool-meta">
+                                    <span><i class="fas fa-user"></i> ${tool.uploader_email || '未知用户'}</span>
+                                    <span><i class="fas fa-clock"></i> ${tool.upload_time || ''}</span>
+                                </div>
+                            </div>
+                            <div class="tool-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
+                                <button class="download-btn" onclick="downloadFCTool(${tool.id})" style="width: 100%; height: 100%; font-size: 16px; background: transparent;">
+                                    下载
+                                </button>
+                            </div>
+                        </div>
+                    `).join('') + '</div>';
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-code"></i>
+                            <p>还没有FC工具，快来上传第一个吧！</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载FC工具列表失败:', error);
+                document.getElementById('fc-tools-container').innerHTML = `
+                    <div class="empty-state">
+                        <p>加载失败，请刷新页面重试</p>
+                    </div>
+                `;
+            }
+        }
+
+        // FC文件上传拖拽功能
+        const fcDropZone = document.getElementById('fc-drop-zone');
+        const fcFileInput = document.getElementById('fc-file-upload');
+        const fcFileNameDisplay = document.getElementById('fc-file-name');
+
+        fcDropZone.addEventListener('click', () => {
+            fcFileInput.click();
+        });
+
+        fcFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fcFileNameDisplay.textContent = e.target.files[0].name;
+            }
+        });
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fcDropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fcDropZone.addEventListener(eventName, () => {
+                fcDropZone.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            fcDropZone.addEventListener(eventName, () => {
+                fcDropZone.classList.remove('drag-over');
+            });
+        });
+
+        fcDropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fcFileInput.files = files;
+                fcFileNameDisplay.textContent = files[0].name;
+            }
+        });
+
+        // 上传FC工具
+        document.getElementById('fc-tool-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            document.getElementById('fc-tool-modal-message-box').innerHTML = '';
+
+            const btn = document.getElementById('fc-tool-upload-btn');
+            btn.disabled = true;
+            btn.innerHTML = '上传中...';
+
+            try {
+                const formData = new FormData(e.target);
+                const response = await fetch('/api/upload-fc-tool', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    e.target.reset();
+                    fcFileNameDisplay.textContent = '';
+                    setTimeout(() => {
+                        fcToolModal.style.display = 'none';
+                        showMessage('上传成功!', 'success');
+                    }, 1000);
+                    await loadFCTools();
+                } else {
+                    document.getElementById('fc-tool-modal-message-box').innerHTML = `<div class="message error">${data.error || '上传失败'}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('fc-tool-modal-message-box').innerHTML = `<div class="message error">上传失败: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '上传';
+            }
+        });
+
+        // 下载FC工具
+        async function downloadFCTool(toolId) {
+            window.location.href = `/api/download-fc-tool/${toolId}`;
+        }
+
+        // 统一的window点击事件处理
+        window.onclick = function(event) {
+            // 关闭工具上传弹窗
+            const modal = document.getElementById('upload-modal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+
+            // 关闭提示词查看弹窗
+            const viewModal = document.getElementById('prompt-view-modal');
+            if (event.target === viewModal) {
+                closePromptViewModal();
+            }
+
+            // 关闭FC工具上传弹窗
+            if (event.target === fcToolModal) {
+                fcToolModal.style.display = 'none';
+                document.getElementById('fc-tool-upload-form').reset();
+                document.getElementById('fc-tool-modal-message-box').innerHTML = '';
+                fcFileNameDisplay.textContent = '';
+            }
+
+            // 关闭PPT查看弹窗
+            const pptViewModal = document.getElementById('ppt-view-modal');
+            if (event.target === pptViewModal) {
+                closePPTViewModal();
+            }
+
+            // 关闭PPT编辑弹窗
+            const pptEditModal = document.getElementById('ppt-edit-modal');
+            if (event.target === pptEditModal) {
+                pptEditModal.style.display = 'none';
+                document.getElementById('ppt-edit-form').reset();
+                delete document.getElementById('ppt-edit-form').dataset.editId;
+            }
+
+            // 关闭导航栏下拉菜单
+            if (!event.target.matches('.user-info-btn') && !event.target.closest('.user-info-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-menu");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+
+        // 页面加载时执行
+        window.addEventListener('DOMContentLoaded', async () => {
+            await checkLoginStatus();
+            await loadTools();
+        });
+    </script>
+</body>
+</html>

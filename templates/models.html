@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型商店 - 肥牛AI平台</title>
+    <link rel="stylesheet" href="/static/css/navbar.css">
+    <link rel="stylesheet" href="/static/css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .models-content {
+            max-width: 1200px;
+            margin: 100px auto;
+            padding: 60px 30px;
+            text-align: center;
+        }
+
+        .coming-soon-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 2s infinite;
+        }
+
+        .coming-soon-title {
+            font-size: 48px;
+            font-weight: 800;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .coming-soon-subtitle {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .model-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .model-preview-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            opacity: 0.6;
+            position: relative;
+            text-align: left;
+        }
+
+        .model-preview-card::after {
+            content: '敬请期待';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .model-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .model-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+        }
+
+        .model-info h3 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .model-version {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .model-description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .model-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .feature-tag {
+            padding: 5px 12px;
+            background-color: #f0f0f0;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-left">
+                <a href="/" class="navbar-logo">
+                    <img src="/static/img/feiniutx.jpg" alt="肥牛" class="logo-img">
+                    <span class="logo-text">肥牛AI平台</span>
+                </a>
+                <ul class="navbar-menu">
+                    <li><a href="/" class="nav-link">
+                        首页
+                    </a></li>
+                    <li><a href="/tools" class="nav-link">
+                        工具广场
+                    </a></li>
+                    <li><a href="#" onclick="goToChat(event)" class="nav-link">
+                        肥牛客服
+                    </a></li>
+                    <li><a href="/models" class="nav-link active">
+                        模型商店
+                    </a></li>
+                    <li><a href="/tutorials" class="nav-link">
+                        文档教程
+                    </a></li>
+                    <li><a href="/api-keys" class="nav-link">
+                        肥牛API密钥
+                    </a></li>
+                </ul>
+            </div>
+
+            <div class="navbar-right">
+                <div id="user-section">
+                    <div id="guest-section" style="display: none;">
+                        <a href="/login" class="btn btn-outline">登录</a>
+                        <a href="/login?tab=register" class="btn btn-primary">注册</a>
+                    </div>
+
+                    <div id="logged-section" style="display: none;">
+                        <div class="user-dropdown">
+                            <button class="user-info-btn" onclick="toggleDropdown()">
+                                <i class="fas fa-user-circle"></i>
+                                <span id="user-email-display">用户</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="dropdown-menu" id="user-dropdown-menu">
+                                <a href="#" onclick="goToChat(event)" class="dropdown-item">
+                                    <i class="fas fa-comments"></i> 我的对话
+                                </a>
+                                <a href="#" class="dropdown-item">
+                                    <i class="fas fa-cog"></i> 设置
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a href="#" class="dropdown-item" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <div class="models-content">
+        <div class="coming-soon-icon">
+            <i class="fas fa-brain"></i>
+        </div>
+        <h1 class="coming-soon-title">模型商店</h1>
+        <p class="coming-soon-subtitle">ASR、TTS、BERT、检索模型与肥牛LLM 即将上线</p>
+
+        <!-- 模型预览 -->
+        <div class="model-preview-grid">
+            <div class="model-preview-card">
+                <div class="model-header">
+                    <div class="model-icon">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <div class="model-info">
+                        <h3>ASR 语音识别</h3>
+                        <span class="model-version">自动语音识别</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    高精度语音转文字模型，支持多语言识别、实时转写、方言识别
+                </p>
+                <div class="model-features">
+                    <span class="feature-tag">多语言</span>
+                    <span class="feature-tag">实时转写</span>
+                    <span class="feature-tag">方言支持</span>
+                </div>
+            </div>
+
+            <div class="model-preview-card">
+                <div class="model-header">
+                    <div class="model-icon">
+                        <i class="fas fa-volume-up"></i>
+                    </div>
+                    <div class="model-info">
+                        <h3>TTS 语音合成</h3>
+                        <span class="model-version">文字转语音</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    自然流畅的语音合成，多音色选择、情感表达、语速控制
+                </p>
+                <div class="model-features">
+                    <span class="feature-tag">多音色</span>
+                    <span class="feature-tag">情感合成</span>
+                    <span class="feature-tag">自然流畅</span>
+                </div>
+            </div>
+
+            <div class="model-preview-card">
+                <div class="model-header">
+                    <div class="model-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="model-info">
+                        <h3>BERT 模型</h3>
+                        <span class="model-version">文本理解</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    强大的文本理解能力，支持情感分析、文本分类、实体识别等NLP任务
+                </p>
+                <div class="model-features">
+                    <span class="feature-tag">情感分析</span>
+                    <span class="feature-tag">文本分类</span>
+                    <span class="feature-tag">实体识别</span>
+                </div>
+            </div>
+
+            <div class="model-preview-card">
+                <div class="model-header">
+                    <div class="model-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="model-info">
+                        <h3>检索模型</h3>
+                        <span class="model-version">向量检索</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    高效的语义检索模型，支持文档检索、相似度匹配、知识库问答
+                </p>
+                <div class="model-features">
+                    <span class="feature-tag">语义检索</span>
+                    <span class="feature-tag">向量匹配</span>
+                    <span class="feature-tag">高性能</span>
+                </div>
+            </div>
+
+            <div class="model-preview-card">
+                <div class="model-header">
+                    <div class="model-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="model-info">
+                        <h3>肥牛 LLM</h3>
+                        <span class="model-version">大语言模型</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    肥牛自研的大语言模型，专注于客服场景，提供智能对话、问题解答、知识推理
+                </p>
+                <div class="model-features">
+                    <span class="feature-tag">客服优化</span>
+                    <span class="feature-tag">知识推理</span>
+                    <span class="feature-tag">多轮对话</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 60px;">
+            <a href="/" class="btn btn-large btn-primary">
+                <i class="fas fa-arrow-left"></i> 返回首页
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // 检查登录状态
+        async function checkLoginStatus() {
+            try {
+                const response = await fetch('/check-login');
+                const data = await response.json();
+
+                if (data.logged_in) {
+                    document.getElementById('guest-section').style.display = 'none';
+                    document.getElementById('logged-section').style.display = 'block';
+                    document.getElementById('user-email-display').textContent = data.email;
+                } else {
+                    document.getElementById('guest-section').style.display = 'flex';
+                    document.getElementById('logged-section').style.display = 'none';
+                }
+            } catch (error) {
+                document.getElementById('guest-section').style.display = 'flex';
+                document.getElementById('logged-section').style.display = 'none';
+            }
+        }
+
+        function toggleDropdown() {
+            const menu = document.getElementById('user-dropdown-menu');
+            menu.classList.toggle('show');
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-info-btn') && !event.target.closest('.user-info-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-menu");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                if (response.ok) {
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                alert('退出登录失败');
+            }
+        }
+
+        // 跳转到聊天页面（检查登录状态）
+        async function goToChat(event) {
+            event.preventDefault(); // 阻止默认跳转
+
+            try {
+                const response = await fetch('/check-login');
+                const data = await response.json();
+
+                if (data.logged_in) {
+                    // 已登录，跳转到聊天页面
+                    window.location.href = '/chat';
+                } else {
+                    // 未登录，跳转到登录页面
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                // 出错时默认跳转到登录页面
+                window.location.href = '/login';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', checkLoginStatus);
+    </script>
+</body>
+</html>

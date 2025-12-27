@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>肥牛API密钥 - 肥牛AI平台</title>
+    <link rel="stylesheet" href="/static/css/navbar.css">
+    <link rel="stylesheet" href="/static/css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #fafbfc;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 80px auto 40px;
+            padding: 0 40px;
+        }
+
+        /* 顶部区域 */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #24292f;
+        }
+
+        /* 表格容器 */
+        .table-container {
+            background: white;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: #f6f8fa;
+            padding: 16px 20px;
+            border-bottom: 1px solid #d0d7de;
+            font-size: 14px;
+            font-weight: 600;
+            color: #24292f;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        /* API密钥行 */
+        .key-row {
+            padding: 24px 20px;
+            border-bottom: 1px solid #d0d7de;
+        }
+
+        .key-row:last-child {
+            border-bottom: none;
+        }
+
+        .key-info {
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .key-icon-box {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .key-details {
+            flex: 1;
+        }
+
+        .key-text-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .key-text {
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            font-size: 13px;
+            color: #24292f;
+            background: #f6f8fa;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #d0d7de;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .key-text:hover {
+            background: #eaeef2;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #ddf4ff;
+            color: #0969da;
+        }
+
+        .btn-regenerate-inline {
+            background: white;
+            border: 1px solid #d0d7de;
+            color: #24292f;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-regenerate-inline:hover {
+            background: #f6f8fa;
+            border-color: #8c959f;
+        }
+
+        /* 使用统计面板 */
+        .usage-panel {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f6f8fa;
+            border-radius: 6px;
+            border: 1px solid #d0d7de;
+        }
+
+        .usage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .usage-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #24292f;
+        }
+
+        .usage-metrics {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 16px;
+        }
+
+        .metric {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #24292f;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #57606a;
+        }
+
+        .progress-wrapper {
+            position: relative;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: #d0d7de;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2da44e;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        .progress-fill.warning {
+            background: #fb8500;
+        }
+
+        .progress-fill.danger {
+            background: #cf222e;
+        }
+
+        .progress-label {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #57606a;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #24292f;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            font-size: 14px;
+        }
+
+        .toast.success {
+            background: #2da44e;
+        }
+
+        .toast.error {
+            background: #cf222e;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .login-prompt {
+            text-align: center;
+            padding: 100px 40px;
+        }
+
+        .login-prompt i {
+            font-size: 64px;
+            color: #8c959f;
+            margin-bottom: 24px;
+        }
+
+        .login-prompt h2 {
+            font-size: 24px;
+            color: #24292f;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .login-prompt p {
+            font-size: 14px;
+            color: #57606a;
+            margin-bottom: 24px;
+        }
+
+        .btn-primary {
+            background: #2da44e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #2c974b;
+        }
+
+        .btn-secondary {
+            background: #f6f8fa;
+            color: #24292f;
+            border: 1px solid #d0d7de;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-secondary:hover {
+            background: #eaeef2;
+        }
+    </style>
+</head>
+<body>
+    {% set active_page = 'api-keys' %}
+    {% include 'navbar.html' %}
+
+    <div class="container">
+        <!-- 未登录提示 -->
+        <div id="login-prompt" class="login-prompt" style="display: none;">
+            <i class="fas fa-lock"></i>
+            <h2>需要登录</h2>
+            <p>请先登录以查看和管理您的API密钥</p>
+            <a href="/login" class="btn-primary">前往登录</a>
+        </div>
+
+        <!-- 已登录内容 -->
+        <div id="api-key-content" style="display: none;">
+            <div class="table-container">
+                
+                <div class="key-row">
+                    <div class="key-info">
+                        <div class="key-icon-box">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        
+                        <div class="key-details">
+                            <div class="key-text-wrapper">
+                                <div class="key-text" onclick="copyApiKey()" id="api-key-text" data-full-key="">
+                                    加载中...
+                                </div>
+                                <button class="btn-regenerate-inline" onclick="copyApiKey()">
+                                    <i class="fas fa-copy"></i> 复制
+                                </button>
+                                <button class="btn-regenerate-inline" onclick="regenerateApiKey()">
+                                    <i class="fas fa-sync-alt"></i> 重新生成
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 使用统计面板 -->
+                    <div class="usage-panel" id="usage-stats" style="display: none;">
+                        <div class="usage-metrics">
+                            <div class="metric">
+                                <span class="metric-value" id="daily-count">-</span>
+                                <span class="metric-label">今日调用</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value" id="daily-limit">-</span>
+                                <span class="metric-label">每日限额（每日0点重置）</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-wrapper">
+                            <div class="progress-track">
+                                <div class="progress-fill" id="usage-progress" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-label" id="progress-text">0% 已使用</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goToChat(event) {
+            event.preventDefault();
+            window.location.href = '/chat';
+        }
+
+        window.addEventListener('load', checkLoginStatus);
+
+        async function checkLoginStatus() {
+            try {
+                const response = await fetch('/check-login');
+                const data = await response.json();
+
+                if (data.logged_in) {
+                    document.getElementById('guest-section').style.display = 'none';
+                    document.getElementById('logged-section').style.display = 'block';
+                    document.getElementById('user-email-display').textContent = data.email;
+
+                    document.getElementById('login-prompt').style.display = 'none';
+                    document.getElementById('api-key-content').style.display = 'block';
+                    loadApiKey();
+                } else {
+                    document.getElementById('guest-section').style.display = 'flex';
+                    document.getElementById('logged-section').style.display = 'none';
+                    document.getElementById('login-prompt').style.display = 'block';
+                    document.getElementById('api-key-content').style.display = 'none';
+                }
+            } catch (error) {
+                document.getElementById('guest-section').style.display = 'flex';
+                document.getElementById('logged-section').style.display = 'none';
+                document.getElementById('login-prompt').style.display = 'block';
+                document.getElementById('api-key-content').style.display = 'none';
+            }
+        }
+
+        async function loadApiKey() {
+            try {
+                // 并行加载API密钥和使用统计
+                const [keyResponse, usageResponse] = await Promise.all([
+                    fetch('/api/get-api-key'),
+                    fetch('/api/get-api-usage')
+                ]);
+
+                const keyData = await keyResponse.json();
+                const usageData = await usageResponse.json();
+
+                // 处理API密钥
+                if (keyData.success) {
+                    const apiKeyElement = document.getElementById('api-key-text');
+                    const fullKey = keyData.api_key;
+
+                    // 存储完整密钥
+                    apiKeyElement.setAttribute('data-full-key', fullKey);
+
+                    // 显示遮挡后的密钥：sk-****BBk (前3后3)
+                    if (fullKey && fullKey.length > 10) {
+                        const maskedKey = fullKey.substring(0, 6) + '****' + fullKey.substring(fullKey.length - 3);
+                        apiKeyElement.textContent = maskedKey;
+                    } else {
+                        apiKeyElement.textContent = fullKey;
+                    }
+                } else {
+                    document.getElementById('api-key-text').textContent = '加载失败';
+                }
+
+                // 处理使用统计
+                if (usageData.success && usageData.usage) {
+                    displayUsageStats(usageData.usage);
+                }
+
+                startAutoRefresh();
+            } catch (error) {
+                document.getElementById('api-key-text').textContent = '加载失败';
+            }
+        }
+
+        function displayUsageStats(usage) {
+            document.getElementById('usage-stats').style.display = 'block';
+
+            const count = usage.daily_count || 0;
+            document.getElementById('daily-count').textContent = count;
+
+            if (usage.unlimited) {
+                document.getElementById('daily-limit').textContent = '∞';
+                document.getElementById('progress-text').textContent = '管理员账户';
+                document.getElementById('usage-progress').style.width = '0%';
+            } else {
+                const limit = usage.daily_limit || 1000;
+                document.getElementById('daily-limit').textContent = limit;
+
+                const percentage = limit > 0 ? Math.round((count / limit) * 100) : 0;
+
+                document.getElementById('usage-progress').style.width = percentage + '%';
+                document.getElementById('progress-text').textContent = percentage + '% 已使用';
+
+                const progressBar = document.getElementById('usage-progress');
+                progressBar.classList.remove('warning', 'danger');
+                if (percentage >= 90) {
+                    progressBar.classList.add('danger');
+                } else if (percentage >= 70) {
+                    progressBar.classList.add('warning');
+                }
+            }
+        }
+
+        async function loadUsageStats() {
+            try {
+                const response = await fetch('/api/get-api-usage');
+                const data = await response.json();
+
+                if (data.success && data.usage) {
+                    displayUsageStats(data.usage);
+                }
+            } catch (error) {
+                console.error('加载使用统计失败:', error);
+            }
+        }
+
+        let refreshInterval = null;
+
+        function startAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+            refreshInterval = setInterval(() => {
+                loadUsageStats();
+            }, 5000);
+        }
+
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const oldToast = document.querySelector('.toast');
+            if (oldToast) {
+                oldToast.remove();
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyApiKey() {
+            // 复制完整的密钥，而不是显示的遮挡版本
+            const apiKeyElement = document.getElementById('api-key-text');
+            const apiKeyText = apiKeyElement.getAttribute('data-full-key') || apiKeyElement.textContent;
+
+            if (apiKeyText === '加载中...' || apiKeyText === '加载失败' || apiKeyText === '') {
+                return;
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(apiKeyText).then(() => {
+                    showToast('已复制到剪贴板', 'success');
+                }).catch(() => {
+                    fallbackCopy(apiKeyText);
+                });
+            } else {
+                fallbackCopy(apiKeyText);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('已复制到剪贴板', 'success');
+            } catch (err) {
+                showToast('复制失败', 'error');
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        async function regenerateApiKey() {
+            const btn = event.target.closest('button');
+            const oldHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/regenerate-api-key', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const apiKeyElement = document.getElementById('api-key-text');
+                    const fullKey = data.api_key;
+
+                    // 存储完整密钥
+                    apiKeyElement.setAttribute('data-full-key', fullKey);
+
+                    // 显示遮挡后的密钥
+                    if (fullKey && fullKey.length > 10) {
+                        const maskedKey = fullKey.substring(0, 6) + '****' + fullKey.substring(fullKey.length - 3);
+                        apiKeyElement.textContent = maskedKey;
+                    } else {
+                        apiKeyElement.textContent = fullKey;
+                    }
+
+                    showToast('密钥已重新生成', 'success');
+                } else {
+                    showToast('生成失败', 'error');
+                }
+            } catch (error) {
+                showToast('生成失败', 'error');
+            }
+
+            btn.innerHTML = oldHTML;
+            btn.disabled = false;
+        }
+
+        function toggleDropdown() {
+            const menu = document.getElementById('user-dropdown-menu');
+            menu.classList.toggle('show');
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-info-btn') && !event.target.closest('.user-info-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-menu");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+
+        async function logout() {
+            try {
+                stopAutoRefresh();
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                if (response.ok) {
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                alert('退出登录失败');
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            stopAutoRefresh();
+        });
+    </script>
+</body>
+</html>

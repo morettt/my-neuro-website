@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>肥牛AI平台 - 首页</title>
+    <link rel="stylesheet" href="/static/css/navbar.css">
+    <link rel="stylesheet" href="/static/css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 首页导航栏保持暗黑色 */
+        .navbar {
+            background: #0a0a0f !important;
+        }
+    </style>
+</head>
+<body>
+    {% set active_page = 'index' %}
+    {% include 'navbar.html' %}
+
+    <!-- 主内容区域 -->
+    <main class="main-content">
+        <!-- Hero区域 -->
+        <section class="hero-section">
+            <div class="hero-bg-effect"></div>
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        你的专属<br><span class="gradient-text">AI桌面<br>伙伴</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        1秒响应 · 游戏陪玩 · 完全定制 · 保护隐私
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="/tutorials" class="btn-modern btn-secondary">
+                            <i class="fas fa-book"></i>
+                            <span>开始使用</span>
+                        </a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">1秒响应</div>
+                            <div class="stat-label">响应延迟</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">高定制</div>
+                            <div class="stat-label">本地/云端自由选择</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">2000+</div>
+                            <div class="stat-label">活跃用户</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="avatar-glow"></div>
+                    <img src="/static/img/feiniutx.jpg" alt="肥牛AI" class="hero-avatar">
+                    <div class="floating-cards">
+                        <div class="float-card card-1">
+                            <i class="fas fa-bolt"></i>
+                            <span>极速响应</span>
+                        </div>
+                        <div class="float-card card-2">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>隐私安全</span>
+                        </div>
+                        <div class="float-card card-3">
+                            <i class="fas fa-gamepad"></i>
+                            <span>游戏陪玩</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 核心功能展示 -->
+        <section class="features-section">
+            <div class="section-header">
+                <h2 class="section-title">为什么选择肥牛AI</h2>
+                <p class="section-desc">本地运行的AI伙伴，速度快、能陪玩、可定制</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3 class="feature-title">1秒极速响应</h3>
+                    <p class="feature-desc">自选本地或云端，本地无需联网，云端无需配置体验流畅自然</p>
+                    <div class="feature-tag">本地部署</div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <h3 class="feature-title">游戏陪玩</h3>
+                    <p class="feature-desc">真的能在《我的世界》里和你互动，边玩边聊天</p>
+                    <div class="feature-tag">游戏集成</div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <h3 class="feature-title">完全定制</h3>
+                    <p class="feature-desc">声音、性格、形象，全部由你决定，打造独一无二的AI伙伴</p>
+                    <div class="feature-tag">自由定制</div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3 class="feature-title">工具生态</h3>
+                    <p class="feature-desc">MCP协议 · 桌面控制 · 联网搜索 · 视觉识别，功能持续扩展</p>
+                    <div class="feature-tag">强大生态</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // 检查登录状态
+        async function checkLoginStatus() {
+            try {
+                const response = await fetch('/check-login');
+                const data = await response.json();
+
+                if (data.logged_in) {
+                    document.getElementById('guest-section').style.display = 'none';
+                    document.getElementById('logged-section').style.display = 'block';
+                    document.getElementById('user-email-display').textContent = data.email;
+                } else {
+                    document.getElementById('guest-section').style.display = 'flex';
+                    document.getElementById('logged-section').style.display = 'none';
+                }
+            } catch (error) {
+                // 默认显示未登录状态
+                document.getElementById('guest-section').style.display = 'flex';
+                document.getElementById('logged-section').style.display = 'none';
+            }
+        }
+
+        // 切换下拉菜单
+        function toggleDropdown() {
+            const menu = document.getElementById('user-dropdown-menu');
+            menu.classList.toggle('show');
+        }
+
+        // 点击外部关闭下拉菜单
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-info-btn') && !event.target.closest('.user-info-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-menu");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+
+        // 退出登录
+        async function logout() {
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                if (response.ok) {
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                alert('退出登录失败');
+            }
+        }
+
+        // 跳转到聊天页面（检查登录状态）
+        async function goToChat(event) {
+            event.preventDefault(); // 阻止默认跳转
+
+            try {
+                const response = await fetch('/check-login');
+                const data = await response.json();
+
+                if (data.logged_in) {
+                    // 已登录，跳转到聊天页面
+                    window.location.href = '/chat';
+                } else {
+                    // 未登录，跳转到登录页面
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                // 出错时默认跳转到登录页面
+                window.location.href = '/login';
+            }
+        }
+
+        // 页面加载时检查登录状态
+        window.addEventListener('DOMContentLoaded', checkLoginStatus);
+    </script>
+</body>
+</html>

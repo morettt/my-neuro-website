@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>肥牛AI聊天 - PC版 (MCP)</title>
+   <link rel="stylesheet" href="/static/css/navbar.css">
+   <link rel="stylesheet" href="/static/css/styles.css">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+{% set active_page = 'chat' %}
+{% include 'navbar.html' %}
+
+<div class="app-container">
+   <div class="sidebar">
+       <!-- 新建对话按钮 -->
+       <button class="new-chat-btn" onclick="startNewChat()">
+           <i class="fas fa-plus"></i>
+           新建对话
+       </button>
+
+       <!-- 历史对话区域 -->
+       <div class="chat-history-section">
+           <div class="history-header">
+               <i class="fas fa-history"></i> 历史记录
+           </div>
+           <div id="chat-history-list" class="chat-history-list">
+               <!-- 历史对话项目会在这里动态加载 -->
+           </div>
+       </div>
+
+       <!-- MCP状态显示 -->
+       <div class="mcp-status-display">
+           <div id="mcp-status" class="mcp-status">
+               <div class="status-indicator">
+                   <i id="mcp-status-icon" class="fas fa-circle status-disconnected"></i>
+                   <span id="mcp-status-text">MCP: 未连接</span>
+               </div>
+           </div>
+       </div>
+   </div>
+
+   <div class="chat-main">
+       <div class="chat-header">
+           <h2 id="current-chat-title">项目问题咨询</h2>
+           <div class="status-info">
+               <div id="connection-status" class="status-item">
+                   <i class="fas fa-circle"></i>
+                   <span>就绪</span>
+               </div>
+               <!-- 新增：上传问题报告按钮 -->
+               <button id="upload-issue-btn" class="upload-issue-btn" onclick="showUploadModal()" title="如果肥牛无法解决问题，点击上传给开发者">
+                   <i class="fas fa-upload"></i>
+                   上传解决不了的报错
+               </button>
+           </div>
+       </div>
+
+       <div id="chat-history" class="chat-history"></div>
+
+       <div class="input-area">
+           <div class="input-container">
+               <textarea id="text-input" placeholder="输入消息..." class="text-input" rows="1"></textarea>
+               <button id="send-button" class="send-button">
+                   <i class="fas fa-paper-plane"></i>
+               </button>
+           </div>
+       </div>
+   </div>
+</div>
+
+<!-- 上传问题确认模态框 -->
+<div id="upload-modal" class="upload-modal" style="display: none;">
+    <div class="upload-modal-content">
+        <div class="upload-modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> 上传问题报告</h3>
+            <button class="upload-modal-close" onclick="hideUploadModal()">&times;</button>
+        </div>
+        <div class="upload-modal-body">
+            <p><strong>如果你发现当前这个问题肥牛无法解决，请点击确定上传按键</strong></p>
+            <p>点击后你和肥牛的对话记录将会发送到开发者的电脑。开发者会观看你们的对话记录，针对性的解决问题，以及升级肥牛客服对这个问题的解决能力。</p>
+            <div class="upload-warning">
+                <i class="fas fa-info-circle"></i>
+                <span>此操作会上传完整的当前会话记录（包括图片），请确保没有敏感信息。</span>
+            </div>
+        </div>
+        <div class="upload-modal-footer">
+            <button class="upload-cancel-btn" onclick="hideUploadModal()">取消</button>
+            <button class="upload-confirm-btn" onclick="uploadChatIssue()">
+                <i class="fas fa-upload"></i>
+                确定上传
+            </button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="/static/js/main.js"></script>
+
+<script>
+    // 检查登录状态
+    async function checkLoginStatus() {
+        try {
+            const response = await fetch('/check-login');
+            const data = await response.json();
+
+            if (data.logged_in) {
+                document.getElementById('guest-section').style.display = 'none';
+                document.getElementById('logged-section').style.display = 'block';
+                document.getElementById('user-email-display').textContent = data.email;
+            } else {
+                document.getElementById('guest-section').style.display = 'flex';
+                document.getElementById('logged-section').style.display = 'none';
+            }
+        } catch (error) {
+            // 默认显示未登录状态
+            document.getElementById('guest-section').style.display = 'flex';
+            document.getElementById('logged-section').style.display = 'none';
+        }
+    }
+
+    // 切换下拉菜单
+    function toggleDropdown() {
+        const menu = document.getElementById('user-dropdown-menu');
+        menu.classList.toggle('show');
+    }
+
+    // 点击外部关闭下拉菜单
+    window.onclick = function(event) {
+        if (!event.target.matches('.user-info-btn') && !event.target.closest('.user-info-btn')) {
+            const dropdowns = document.getElementsByClassName("dropdown-menu");
+            for (let i = 0; i < dropdowns.length; i++) {
+                dropdowns[i].classList.remove('show');
+            }
+        }
+    }
+
+    // 退出登录
+    async function logout() {
+        try {
+            const response = await fetch('/logout', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            });
+
+            if (response.ok) {
+                window.location.href = '/';
+            }
+        } catch (error) {
+            alert('退出登录失败');
+        }
+    }
+
+    // 页面加载时检查登录状态
+    window.addEventListener('DOMContentLoaded', checkLoginStatus);
+</script>
+</body>
+</html>

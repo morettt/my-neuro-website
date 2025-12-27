@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ ppt_title }} - PPT查看器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* 隐藏所有滚动条 */
+        *::-webkit-scrollbar {
+            display: none;
+        }
+        * {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            background: #000;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+        .viewer-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        #pptx-wrapper {
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .page-info {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            padding: 8px 16px;
+            color: white;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            z-index: 20;
+        }
+        .arrow-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.3s;
+        }
+        .arrow-btn:hover:not(:disabled) {
+            background: rgba(0,0,0,0.8);
+        }
+        .arrow-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .arrow-btn.prev {
+            left: 20px;
+        }
+        .arrow-btn.next {
+            right: 20px;
+        }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 20;
+            transition: background 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="viewer-container">
+        <button class="back-btn" onclick="history.back()">← 返回</button>
+        <button class="arrow-btn prev" id="prevBtn" disabled>←</button>
+        <div id="pptx-wrapper"></div>
+        <button class="arrow-btn next" id="nextBtn" disabled>→</button>
+        <span class="page-info" id="pageInfo">加载中...</span>
+    </div>
+
+    <script src="https://unpkg.com/pptx-preview@1.0.7/dist/pptx-preview.umd.js"></script>
+    <script>
+        const { init } = pptxPreview;
+
+        let pptxPreviewer = null
+
+        window.addEventListener('DOMContentLoaded', () => {
+          const container = document.getElementById('pptx-wrapper')
+
+          if (!container) {
+            console.error('找不到容器元素')
+            return
+          }
+
+          // 计算合适的PPT尺寸（保持16:9比例）
+          function calculateSize() {
+            const viewerContainer = document.querySelector('.viewer-container')
+            const containerWidth = viewerContainer.clientWidth
+            const containerHeight = viewerContainer.clientHeight
+
+            const aspectRatio = 16 / 9
+            let width = containerWidth
+            let height = width / aspectRatio
+
+            if (height > containerHeight) {
+              height = containerHeight
+              width = height * aspectRatio
+            }
+
+            return { width: Math.floor(width), height: Math.floor(height) }
+          }
+
+          const size = calculateSize()
+
+          // 初始化预览器
+          pptxPreviewer = init(container, {
+            width: size.width,
+            height: size.height
+          })
+
+          console.log('开始加载PPT...')
+          console.log('PPT尺寸:', size)
+
+          // 加载pptx文件
+          fetch('/api/get-ppt-file/{{ ppt_id }}')
+            .then(response => {
+              console.log('fetch响应:', response.status)
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`)
+              }
+              return response.arrayBuffer()
+            })
+            .then(buffer => {
+              console.log('文件加载成功，大小:', buffer.byteLength)
+              // 使用load方法而不是preview，这样我们可以自己控制渲染
+              return pptxPreviewer.load(buffer)
+            })
+            .then(() => {
+              console.log('PPT加载完成')
+              console.log('总页数:', pptxPreviewer.slideCount)
+              console.log('当前页:', pptxPreviewer.currentIndex)
+
+              // 渲染第一页
+              pptxPreviewer.renderSingleSlide(0)
+
+              // 设置导航
+              setupNavigation()
+            })
+            .catch(err => {
+              console.error('加载PPT失败:', err)
+              container.innerHTML = `<p style="color:red; padding:20px;">加载失败: ${err.message}</p>`
+            })
+        })
+
+        function setupNavigation() {
+          if (!pptxPreviewer) return
+
+          // 更新页面信息
+          updatePageInfo()
+
+          // 绑定左右箭头按钮事件
+          document.getElementById('prevBtn').addEventListener('click', goToPrevPage)
+          document.getElementById('nextBtn').addEventListener('click', goToNextPage)
+
+          // 键盘支持
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') goToPrevPage()
+            if (e.key === 'ArrowRight') goToNextPage()
+          })
+
+          // 鼠标滚轮支持
+          const wrapper = document.getElementById('pptx-wrapper')
+          wrapper.addEventListener('wheel', (e) => {
+            e.preventDefault()
+            if (e.deltaY > 0) {
+              // 向下滚动，下一页
+              goToNextPage()
+            } else {
+              // 向上滚动，上一页
+              goToPrevPage()
+            }
+          }, { passive: false })
+
+          // 点击幻灯片区域切换
+          wrapper.addEventListener('click', (e) => {
+            const rect = wrapper.getBoundingClientRect()
+            const clickX = e.clientX - rect.left
+
+            // 如果点击左半边，上一页；右半边，下一页
+            if (clickX < rect.width / 2) {
+              goToPrevPage()
+            } else {
+              goToNextPage()
+            }
+          })
+        }
+
+        function goToNextPage() {
+          if (!pptxPreviewer) return
+          if (pptxPreviewer.currentIndex >= pptxPreviewer.slideCount - 1) return
+
+          pptxPreviewer.renderNextSlide()
+          updatePageInfo()
+        }
+
+        function goToPrevPage() {
+          if (!pptxPreviewer) return
+          if (pptxPreviewer.currentIndex <= 0) return
+
+          pptxPreviewer.renderPreSlide()
+          updatePageInfo()
+        }
+
+        function goToPage(index) {
+          if (!pptxPreviewer) return
+          if (index < 0 || index >= pptxPreviewer.slideCount) return
+
+          pptxPreviewer.renderSingleSlide(index)
+          updatePageInfo()
+        }
+
+        function updatePageInfo() {
+          if (!pptxPreviewer) return
+
+          const currentPage = pptxPreviewer.currentIndex + 1
+          const totalPages = pptxPreviewer.slideCount
+
+          // 更新页面信息
+          document.getElementById('pageInfo').textContent = `${currentPage} / ${totalPages}`
+
+          // 更新按钮状态
+          const isFirst = pptxPreviewer.currentIndex === 0
+          const isLast = pptxPreviewer.currentIndex === pptxPreviewer.slideCount - 1
+
+          document.getElementById('prevBtn').disabled = isFirst
+          document.getElementById('nextBtn').disabled = isLast
+        }
+    </script>
+</body>
+</html>
